@@ -1223,6 +1223,8 @@ proc rlpxConnect*(node: EthereumNode, remote: Node, helloOnly = false):
       await peer.transport.write(addr authMsg[0], authMsgLen)
     except TransportError:
       return err(RlpxHandshakeTransportError)
+    except CancelledError as e:
+      raise e
     except CatchableError as e: # TODO: Only TransportErrors can occur?
       raiseAssert($e.name & " " & $e.msg)
   if writeRes != authMsgLen:
@@ -1236,6 +1238,8 @@ proc rlpxConnect*(node: EthereumNode, remote: Node, helloOnly = false):
     await peer.transport.readExactly(addr ackMsg[0], len(ackMsg))
   except TransportError:
     return err(RlpxHandshakeTransportError)
+  except CancelledError as e:
+    raise e
   except CatchableError as e:
     raiseAssert($e.name & " " & $e.msg)
 
@@ -1247,6 +1251,8 @@ proc rlpxConnect*(node: EthereumNode, remote: Node, helloOnly = false):
                                          len(ackMsg) - initialSize)
     except TransportError:
       return err(RlpxHandshakeTransportError)
+    except CancelledError as e:
+      raise e
     except CatchableError as e: # TODO: Only TransportErrors can occur?
       raiseAssert($e.name & " " & $e.msg)
 
@@ -1297,6 +1303,8 @@ proc rlpxConnect*(node: EthereumNode, remote: Node, helloOnly = false):
         return err(P2PTransportError)
       except P2PInternalError:
         return err(P2PHandshakeError)
+      except CancelledError as e:
+        raise e
       except CatchableError as e:
         raiseAssert($e.name & " " & $e.msg)
 
@@ -1328,6 +1336,8 @@ proc rlpxConnect*(node: EthereumNode, remote: Node, helloOnly = false):
     return err(P2PTransportError)
   except EthP2PError:
     return err(ProtocolError)
+  except CancelledError as e:
+    raise e
   except CatchableError as e:
     raiseAssert($e.name & " " & $e.msg)
 
