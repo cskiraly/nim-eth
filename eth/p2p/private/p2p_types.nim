@@ -46,6 +46,7 @@ type
   Peer* = ref object
     remote*: Node
     network*: EthereumNode
+    clientId*: string  # Captured from the remote peer's Hello message
 
     # Private fields:
     transport*: StreamTransport

@@ -1180,7 +1180,7 @@ type
     PeerDisconnectedError,
     TooManyPeersError
 
-proc rlpxConnect*(node: EthereumNode, remote: Node):
+proc rlpxConnect*(node: EthereumNode, remote: Node, helloOnly = false):
     Future[Result[Peer, RlpxError]] {.async.} =
   # TODO: Should we not set some timeouts on the `connect` and `readExactly`s?
   # Or should we have a general timeout on the whole rlpxConnect where it gets
@@ -1303,6 +1303,11 @@ proc rlpxConnect*(node: EthereumNode, remote: Node):
   if not validatePubKeyInHello(response, remote.node.pubkey):
     trace "Wrong devp2p identity in Hello message"
     return err(InvalidIdentityError)
+
+  peer.clientId = response.clientId
+  if helloOnly:
+    error = false
+    return ok(peer)
 
   trace "DevP2P handshake completed", peer = remote,
     clientId = response.clientId
