@@ -363,6 +363,17 @@ func tryGet*(r: Record, key: string, T: type): Opt[T] =
   ## according to type `T`.
   get(r, key, T).optValue()
 
+func getListRaw*(r: Record, key: string): Opt[seq[byte]] =
+  ## Get the raw RLP-encoded bytes of a list-typed field. Returns
+  ## `none` if the key does not exist or the value is not a list.
+  ## Useful for ENR keys whose values are themselves RLP lists
+  ## (e.g. EIP-2124 `eth` forkid), where `tryGet[seq[byte]]` would
+  ## fail because it requires the field kind to be `kBytes`.
+  for (k, v) in r.pairs:
+    if k == key and v.kind == kList:
+      return Opt.some(v.listRaw)
+  Opt.none(seq[byte])
+
 func fromRecord*(T: type TypedRecord, r: Record): T =
   TypedRecord(
     id: r.get("id", string).expect("Record must always have id field"),
