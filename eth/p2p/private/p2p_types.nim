@@ -47,6 +47,8 @@ type
     remote*: Node
     network*: EthereumNode
     clientId*: string  # Captured from the remote peer's Hello message
+    disconnectReason*: Opt[uint8]  # devp2p Disconnect reason if observed
+    disconnectGotHello*: bool      # Hello arrived before Disconnect
 
     # Private fields:
     transport*: StreamTransport

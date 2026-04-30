@@ -1313,7 +1313,25 @@ proc rlpxConnect*(node: EthereumNode, remote: Node, helloOnly = false):
     return err(InvalidIdentityError)
 
   peer.clientId = response.clientId
+  peer.disconnectGotHello = true
   if helloOnly:
+    # Listen briefly for an incoming Disconnect frame so callers can
+    # distinguish clients by which reason code they choose (Geth tends to
+    # send UselessPeer, Nethermind sometimes SubprotocolReason, etc.) —
+    # useful for fingerprinting when the Hello clientId alone is sparse.
+    try:
+      let (msgId, msgData) = await peer.recvMsg().wait(2.seconds)
+      if msgId == 1:  # devp2p Disconnect
+        try:
+          var data = msgData
+          let reasonList = data.read(DisconnectionReasonList)
+          peer.disconnectReason = Opt.some(uint8(ord(reasonList.value)))
+        except CatchableError:
+          discard
+    except CancelledError as e:
+      raise e
+    except CatchableError:
+      discard
     error = false
     return ok(peer)
 
